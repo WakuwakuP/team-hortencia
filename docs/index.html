@@ -351,6 +351,26 @@
 	<script src="js/min/flickity.pkgd.min.js"></script>
 	<script src="js/min/scripts-min.js"></script>
 	<script type="text/javascript">
+		function sanitizeImageUrl(url) {
+			if (!url) return '';
+			if (/^https?:\/\//i.test(url)) return url;
+			return '';
+		}
+		function renderMember(member, container) {
+			var divcol = $('<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12" style="cursor: pointer;">').appendTo(container);
+			var article = $('<article class="crew-member" style="cursor: pointer; background-color: #dddddd;">').appendTo(divcol);
+			var imgUrl = sanitizeImageUrl(member.image);
+			if (imgUrl) {
+				article.css('background-image', 'url(' + imgUrl + ')');
+			}
+			var figure = $('<figure>').appendTo(article);
+			var caption = $('<figcaption class="overlay" style="cursor: pointer;">').appendTo(figure);
+			$('<h2>').css({color: '#fff', 'font-size': '32px', 'padding-top': '0px', 'padding-bottom': '0px'}).text(member.id_name).appendTo(caption);
+			$('<p>').css({'padding-top': '0px', 'padding-bottom': '0px'}).append($('<span>').css({color: '#f2f2f2'}).text('メインキャラ:')).append(document.createTextNode(member.main_char)).appendTo(caption);
+			$('<p>').css({'padding-top': '0px', 'padding-bottom': '0px'}).append($('<span>').css({color: '#f2f2f2'}).text('サブキャラ:')).append(document.createTextNode(' ' + member.sub_char)).appendTo(caption);
+			$('<p>').css({'padding-top': '0px', 'padding-bottom': '0px'}).append($('<span>').css({color: '#f2f2f2'}).text('クラス:')).append(document.createTextNode(' ' + member['class'])).appendTo(caption);
+			$('<p>').css({'font-size': '12px', 'padding-top': '0px', 'padding-bottom': '0px'}).text(member.message).appendTo(caption);
+		}
 		$(window).load(function() {
 			$.ajax('https://script.google.com/macros/s/AKfycbziG2kojnItjSXCXSqgvFHPwQP2Chdsz3ZQv1pWP5f3-H7OFe2X/exec', {
 				type: "GET",
@@ -358,31 +378,12 @@
 			}).done(function(res) {
 				var divm = $('div.member-manager');
 				var divc = $('div.member-common');
-				console.dir(res);
 				for (var i = 0; i < res.length; i++) {
 					var member = res[i];
 					if ("マネージャー" == member.degree) {
-						//console.dir(member);
-						var divcol = $('<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12" style="cursor: pointer;">').appendTo(divm);
-						var article = $('<article class="crew-member" style="cursor: pointer; background-image: url(' + member.image + ');background-color: #dddddd;">').appendTo(divcol);
-						var figure = $('<figure>').appendTo(article);
-						$('<figcaption class="overlay" style="cursor: pointer;">').appendTo(figure)
-							.append('<h2 style="color: #fff; font-size: 32px; padding-top: 0px; padding-bottom: 0px;">' + member.id_name + '</h2>')
-							.append('<p style="padding-top: 0px; padding-bottom: 0px;"><span style="color: #f2f2f2;">メインキャラ:</span>' + member.main_char + '</p>')
-							.append('<p style="padding-top: 0px; padding-bottom: 0px;"><span style="color: #f2f2f2;">サブキャラ:</span> ' + member.sub_char + '</p>')
-							.append('<p style="padding-top: 0px; padding-bottom: 0px;"><span style="color: #f2f2f2;">クラス:</span> ' + member.class + '</p>')
-							.append('<p style="font-size: 12px; padding-top: 0px; padding-bottom: 0px;">' + member.message + '</p>');
-					} else if ("コモンメンバー" == member.degree){
-						//console.dir(member);
-						var divcol = $('<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12" style="cursor: pointer;">').appendTo(divc);
-						var article = $('<article class="crew-member" style="cursor: pointer; background-image: url(' + member.image + ');background-color: #dddddd;">').appendTo(divcol);
-						var figure = $('<figure>').appendTo(article);
-						$('<figcaption class="overlay" style="cursor: pointer;">').appendTo(figure)
-							.append('<h2 style="color: #fff; font-size: 32px; padding-top: 0px; padding-bottom: 0px;">' + member.id_name + '</h2>')
-							.append('<p style="padding-top: 0px; padding-bottom: 0px;"><span style="color: #f2f2f2;">メインキャラ:</span> ' + member.main_char + '</p>')
-							.append('<p style="padding-top: 0px; padding-bottom: 0px;"><span style="color: #f2f2f2;">サブキャラ:</span> ' + member.sub_char + '</p>')
-							.append('<p style="padding-top: 0px; padding-bottom: 0px;"><span style="color: #f2f2f2;">クラス:</span> ' + member.class + '</p>')
-							.append('<p style="font-size: 12px; padding-top: 0px; padding-bottom: 0px;">' + member.message + '</p>');
+						renderMember(member, divm);
+					} else if ("コモンメンバー" == member.degree) {
+						renderMember(member, divc);
 					}
 				}
 			}).fail(function() {
