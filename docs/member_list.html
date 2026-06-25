@@ -121,9 +121,9 @@
 	</section>
 	<!-- END SECTION: Crew -->
 	<!-- JS CDNs -->
-	<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
-	<script src="http://ajax.googleapis.com/ajax/libs/jqueryui/1.11.0/jquery-ui.min.js"></script>
-	<script src="http://vjs.zencdn.net/5.4.6/video.min.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.11.0/jquery-ui.min.js"></script>
+	<script src="https://vjs.zencdn.net/5.4.6/video.min.js"></script>
 	<!-- jQuery local fallback -->
 	<script>
 	window.jQuery || document.write('<script src="js/min/jquery-1.11.2.min.js"><\/script>')
@@ -136,42 +136,39 @@
 	<script src="js/min/flickity.pkgd.min.js"></script>
 	<script src="js/min/scripts-min.js"></script>
 	<script type="text/javascript">
+		function sanitizeImageUrl(url) {
+			if (!url) return '';
+			if (/^https?:\/\//i.test(url)) return url;
+			return '';
+		}
+		function renderMember(member, container) {
+			var divcol = $('<div class="col-md-3 col-sm-6 col-xs-12" style="cursor: pointer;">').appendTo(container);
+			var article = $('<article class="crew-member" style="cursor: pointer; background-color: #dddddd;">').appendTo(divcol);
+			var imgUrl = sanitizeImageUrl(member.image);
+			if (imgUrl) {
+				article.css('background-image', 'url(' + imgUrl + ')');
+			}
+			var figure = $('<figure>').appendTo(article);
+			var caption = $('<figcaption class="overlay" style="cursor: pointer;">').appendTo(figure);
+			$('<h1>').css({color: '#fff', 'font-size': '32px', 'padding-top': '0px', 'padding-bottom': '0px'}).text(member.id_name).appendTo(caption);
+			$('<p>').css({'padding-top': '0px', 'padding-bottom': '0px'}).text(member.main_char).appendTo(caption);
+			$('<p>').css({'padding-top': '0px', 'padding-bottom': '0px'}).text(member.sub_char).appendTo(caption);
+			$('<p>').css({'padding-top': '0px', 'padding-bottom': '0px'}).text(member['class']).appendTo(caption);
+			$('<p>').css({'font-size': '12px', 'padding-top': '0px', 'padding-bottom': '0px'}).text(member.message).appendTo(caption);
+		}
 		$(window).load(function(){
 			$.ajax('https://script.google.com/macros/s/AKfycbziG2kojnItjSXCXSqgvFHPwQP2Chdsz3ZQv1pWP5f3-H7OFe2X/exec', {
 				type: "GET",
 				dataType: "json"
 			}).done(function(res){
-				var div = $('div.member-manager');
-				console.dir(res);
+				var divManager = $('div.member-manager');
+				var divCommon = $('div.member-common');
 				for (var i = 0; i < res.length; i++) {
 					var member = res[i];
-					if ("マネージャー" == member.degree){
-						//console.dir(member);
-						var divcol = $('<div class="col-md-3 col-sm-6 col-xs-12" style="cursor: pointer;">').appendTo(div);
-						var article = $('<article class="crew-member" style="cursor: pointer; background-image: url('+ member.image +');background-color: #dddddd;">').appendTo(divcol);
-						var figure = $('<figure>').appendTo(article);
-						$('<figcaption class="overlay" style="cursor: pointer;">').appendTo(figure)
-							.append('<h1 style="color: #fff; font-size: 32px; padding-top: 0px; padding-bottom: 0px;">'+ member.id_name +'<h1>')
-							.append('<p style="padding-top: 0px; padding-bottom: 0px;">'+ member.main_char +'</p>')
-							.append('<p style="padding-top: 0px; padding-bottom: 0px;">'+ member.sub_char +'</p>')
-							.append('<p style="padding-top: 0px; padding-bottom: 0px;">'+ member.class +'</p>')
-							.append('<p style="font-size: 12px; padding-top: 0px; padding-bottom: 0px;">'+ member.message +'</p>');
-					}
-				}
-				var div = $('div.member-common');
-				for (var i = 0; i < res.length; i++) {
-					var member = res[i];
-					if ("コモンメンバー" == member.degree){
-						//console.dir(member);
-						var divcol = $('<div class="col-md-3 col-sm-6 col-xs-12" style="cursor: pointer;">').appendTo(div);
-						var article = $('<article class="crew-member" style="cursor: pointer; background-image: url('+ member.image +');background-color: #dddddd;">').appendTo(divcol);
-						var figure = $('<figure>').appendTo(article);
-						$('<figcaption class="overlay" style="cursor: pointer;">').appendTo(figure)
-						.append('<h1 style="color: #fff; font-size: 32px; padding-top: 0px; padding-bottom: 0px;">'+ member.id_name +'<h1>')
-						.append('<p style="padding-top: 0px; padding-bottom: 0px;">'+ member.main_char +'</p>')
-						.append('<p style="padding-top: 0px; padding-bottom: 0px;">'+ member.sub_char +'</p>')
-						.append('<p style="padding-top: 0px; padding-bottom: 0px;">'+ member.class +'</p>')
-						.append('<p style="font-size: 12px; padding-top: 0px; padding-bottom: 0px;">'+ member.message +'</p>');
+					if ("マネージャー" == member.degree) {
+						renderMember(member, divManager);
+					} else if ("コモンメンバー" == member.degree) {
+						renderMember(member, divCommon);
 					}
 				}
 			}).fail(function(){
